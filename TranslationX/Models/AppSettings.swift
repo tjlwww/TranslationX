@@ -2,6 +2,7 @@ import Foundation
 import Observation
 
 enum ProviderPreset: String, CaseIterable, Identifiable {
+    case deepSeek
     case ollama
     case openAI
     case custom
@@ -11,6 +12,7 @@ enum ProviderPreset: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .ollama: "Ollama"
+        case .deepSeek: "DeepSeek"
         case .openAI: "OpenAI"
         case .custom: "自定义"
         }
@@ -21,8 +23,10 @@ enum ProviderPreset: String, CaseIterable, Identifiable {
 @Observable
 final class AppSettings {
     nonisolated static let ollamaURL = "http://127.0.0.1:11434/v1"
+    nonisolated static let deepSeekURL = "https://api.deepseek.com"
     nonisolated static let openAIURL = "https://api.openai.com/v1"
     nonisolated static let ollamaDefaultModel = "qwen2.5"
+    nonisolated static let deepSeekDefaultModel = "deepseek-flash"
     nonisolated static let openAIDefaultModel = "gpt-4o-mini"
 
     private enum Keys {
@@ -110,12 +114,17 @@ final class AppSettings {
         switch newValue {
         case .ollama:
             baseURL = Self.ollamaURL
-            if model.isEmpty || model == Self.openAIDefaultModel {
+            if model.isEmpty || model == Self.openAIDefaultModel || model == Self.deepSeekDefaultModel {
                 model = Self.ollamaDefaultModel
+            }
+        case .deepSeek:
+            baseURL = Self.deepSeekURL
+            if model.isEmpty || model == Self.ollamaDefaultModel || model == Self.openAIDefaultModel {
+                model = Self.deepSeekDefaultModel
             }
         case .openAI:
             baseURL = Self.openAIURL
-            if model.isEmpty || model == Self.ollamaDefaultModel {
+            if model.isEmpty || model == Self.ollamaDefaultModel || model == Self.deepSeekDefaultModel {
                 model = Self.openAIDefaultModel
             }
         case .custom:
@@ -137,6 +146,7 @@ final class AppSettings {
     nonisolated static func inferredPreset(for url: String) -> ProviderPreset {
         switch canonical(url) {
         case ollamaURL: .ollama
+        case deepSeekURL: .deepSeek
         case openAIURL: .openAI
         default: .custom
         }
